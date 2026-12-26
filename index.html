@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://bcfvcnplrykxrheysafw.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="가계부">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>가계부</title>
+<style id="cloudCss">
+[hidden]{display:none!important}#xlBtn,#tplBtn,#xXlsx,#xCsv,#xTpl,#xImp,#bkNow,#bkList,#dbDown,#nMe{display:none!important}
+#gate{position:fixed;inset:0;z-index:1000;background:#fff;color:#0B1020;overflow:auto;display:grid;place-items:center;padding:24px 20px;font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+#gate form{width:100%;max-width:340px}#gate h1{font-size:24px;margin:0 0 6px}#gate p{margin:0 0 18px;color:#454D60}#gate label{display:block;font-weight:700;margin:14px 0 6px}
+#gate input{width:100%;box-sizing:border-box;font-size:17px;padding:13px;border:1.5px solid #C9CFDB;border-radius:12px;background:#fff;color:inherit}#gate input:focus-visible,#gate button:focus-visible{outline:3px solid #A9B5FF;outline-offset:1px}
+#gate button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:#1F3BFF;color:#fff;font-size:16px;font-weight:700;cursor:pointer}#gate button:disabled{opacity:.6}#gate button[data-back]{background:none;color:#454D60;margin-top:6px}
+#gQr{display:block;width:180px;height:180px;margin:0 auto 10px;background:#fff}#gSecret{display:block;overflow-wrap:anywhere;background:#F3F5FC;border-radius:10px;padding:10px 12px;font:14px/1.5 Consolas,monospace;user-select:all}#gOpen{color:#1F3BFF;font-weight:700}
+#gMsg{min-height:24px;margin:14px 0 0!important;color:#C2261C!important;font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<div id="gate"><div>
+<form id="fLogin" hidden><h1>가계부</h1><p>등록된 두 사람만 들어올 수 있어요.</p><label for="gMail">이메일</label><input id="gMail" type="email" autocomplete="username" required><label for="gPw">비밀번호</label><input id="gPw" type="password" autocomplete="current-password" required><button type="submit">로그인</button></form>
+<form id="fEnroll" hidden><h1>인증 앱 등록</h1><p>처음 한 번만 해요. 인증 앱으로 QR을 찍거나, 이 휴대폰이면 <a id="gOpen" href="#">인증 앱에서 열기</a>를 누르세요.</p><img id="gQr" alt="인증 앱 등록용 QR 코드"><label>직접 넣을 때 쓰는 키</label><span id="gSecret"></span><label for="gNew">앱에 나온 6자리 번호</label><input id="gNew" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required><button type="submit">등록하고 시작</button><button type="button" data-back>처음으로</button></form>
+<form id="fCode" hidden><h1>인증번호 입력</h1><p>인증 앱에 나온 6자리 번호를 넣어 주세요.</p><label for="gCode">인증번호</label><input id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required><button type="submit">확인</button><button type="button" data-back>처음으로</button></form>
+<p id="gMsg" role="alert"></p></div></div>
+<div class="app" hidden>
+  <aside class="side">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>우리 가계부</b><small>온라인 시험판</small></div></div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <div class="sync"><span class="dot"></span><span id="savedAt">자동 저장</span></div>
+      <button class="btn ghost sm" id="undoBtn" hidden>되돌리기</button>
+    </div>
+  </aside>
+  <main>
+    <nav class="wtabs" id="wtabs" aria-label="열린 화면"></nav>
+    <header class="top">
+      <h1><span id="vTitle">홈</span><small id="ver" class="ver"></small></h1>
+      <div class="period">
+        <button id="pPrev" aria-label="이전">‹</button>
+        <button id="pLabel" class="plabel"></button>
+        <button id="pNext" aria-label="다음">›</button>
+        <div class="seg sm" id="pMode"><button data-m="month">월</button><button data-m="year">연</button></div>
+      </div>
+      <button class="btn askbtn" id="askBtn" hidden>Claude에게 묻기</button>
+      <button class="btn primary" id="addTop">내역 추가</button>
+    </header>
+    <section id="view"></section>
+  </main>
+  <aside class="rail" id="rail" aria-label="요약"></aside>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<button class="fab" id="fab" aria-label="내역 추가">+</button>
+<aside class="chat" id="chat" aria-label="Claude에게 묻기" hidden></aside>
+<div id="sheetRoot"></div>
+<div id="dropmask"><div><b>여기에 놓으면 내용을 확인한 뒤 넣을 수 있어요</b><span>은행·카드 거래내역, 가계부 양식</span></div></div>
+<div id="toast" role="status"></div>
+<input type="file" id="imFile" accept=".xlsx,.xls,.csv" hidden>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="chart.umd.js"></script>
+<script src="cloud.js?v=4.0.0-test1"></script>
+</body>
+</html>
