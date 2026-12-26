@@ -1,6 +1,6 @@
 /* 우리 가계부 v3 — 화면 로직 */
 "use strict";
-const UI_VER="4.0.0-test1";
+const UI_VER="4.0.0-test2";
 const USERS=["__A__","__B__","공통"], TYPES=["지출","수입","저축"];
 const COL={수입:"#1F3BFF",지출:"#FF4F1A",저축:"#00B377",__A__:"#7A2BFF",__B__:"#FF2E93",공통:"#F59A00"};
 const PAL=["#1F3BFF","#FF4F1A","#00B377","#F59A00","#FF2E93","#00A0C6","#7A2BFF"], OTHER="#A3ABBD";
@@ -13,7 +13,7 @@ const ICON={
   notes:'<svg viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.5 8.5h7M8.5 12h4"/></svg>',
   invest:'<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 7-7"/><path d="M16 8h4v4"/></svg>',
   settings:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>'};
-const VIEWS=[["dash","홈"],["ledger","내역"],["analysis","분석"],["notes","메모"],["invest","투자"],["settings","설정"]];
+const VIEWS=[["dash","홈"],["ledger","내역"],...(window.CLOUD.pc?[["collect","가져오기"]]:[]),["analysis","분석"],["notes","메모"],["invest","투자"],["settings","설정"]];
 
 let TX=[],CX=[],SET=null,INV=[],REC=[],META={},charts={},CATCOL={},INCOL={};
 const ui={view:"dash",year:0,month:0,ledgerMode:"list",aperson:"전체",pdim:"cat",popen:{},atab:"exp",setTab:"rec",sel:false,iwho:"전체"};
@@ -160,7 +160,7 @@ function setMode(m){if(m==="year")ui.month=0;else if(!ui.month){const ms=[...mon
 function drill(f,month){flt={...F0(),...f};if(month!==undefined)ui.month=month;ui.ledgerMode="list";go("ledger");}
 
 /* ---------- 왼쪽 메뉴 목록 · 즐겨찾기 · 오른쪽 요약 ---------- */
-const MENU={dash:[],ledger:[["list","목록"],["cal","달력"]],analysis:[["exp","지출 분석"],["inc","수입 분석"]],notes:[["__A__","__A__"],["__B__","__B__"],["함께","함께 보기"]],invest:[],settings:[["rec","고정지출"],["goal","예산·목표"],["cat","분류·거래수단"],["look","화면"],["data","데이터·백업"],["phone","계정"],["help","도움말"]]};
+const MENU={dash:[],ledger:[["list","목록"],["cal","달력"]],collect:[["__A__","__A__"],["__B__","__B__"]],analysis:[["exp","지출 분석"],["inc","수입 분석"]],notes:[["__A__","__A__"],["__B__","__B__"],["함께","함께 보기"]],invest:[],settings:[["rec","고정지출"],["goal","예산·목표"],["cat","분류·거래수단"],["look","화면"],["data","데이터·백업"],["phone","계정"],["help","도움말"]]};
 const SUBK={ledger:"ledgerMode",collect:"cwho",analysis:"atab",notes:"nwho",settings:"setTab"};let mOpen=null;
 const layout=()=>{const l=store.get("look",{})||{};return LAYOUTS[l.lay]?l.lay:"chat";},LAYOUTS={top:"위쪽 메뉴",left:"왼쪽 메뉴",full:"왼쪽 메뉴와 요약",chat:"왼쪽 메뉴와 Claude 채팅"};
 const favs=()=>store.get("favs",["analysis:inc","settings:rec"]).filter(k=>{const [v,s]=k.split(":");return MENU[v]&&(!s||MENU[v].some(x=>x[0]===s));});
@@ -698,11 +698,11 @@ function renderCollect(){
       <div class="cmemo"><input class="cm" value="${esc(e.memo)}" aria-label="내용"><div class="small muted">${sub(x)}</div>${x.near?`<div class="small up">${esc(x.near)}. 같은 거래인지 확인하세요</div>`:""}</div>${amt(x)}
       <div class="csel"><select class="cc" aria-label="분류">${copt(e.cat)}</select><select class="cs" aria-label="세부항목">${sopt(e.cat,e.sub)}</select><select class="cu" aria-label="누구">${[u,"공통"].map(w=>`<option ${w===e.user?"selected":""}>${w}</option>`).join("")}</select></div>
       <span class="chow small muted">${e.cat?esc(e.how||""):""}</span><button class="btn sm ghost cx">빼기</button></div>`;}).join("")}</div><div class="clbar"><span id="clInfo"></span><span class="sp"></span><button class="btn primary" id="clSave"></button></div>`
-    :list0.length?'<div class="empty">조건에 맞는 내역이 없어요</div>':`<div class="empty">${me.sources.length?"새로 넣을 내역이 없어요. 모두 확인했어요.":`아직 ${u} 파일이 없어요. 은행·카드 사이트에서 거래내역 엑셀을 받아 위에 끌어다 놓으세요. 바탕화면이나 다운로드 폴더에 두면 자동으로 찾아요.`}</div>`}</div>
+    :list0.length?'<div class="empty">조건에 맞는 내역이 없어요</div>':`<div class="empty">${me.sources.length?"새로 넣을 내역이 없어요. 모두 확인했어요.":`아직 ${u} 파일이 없어요. 은행·카드 사이트에서 거래내역 엑셀을 받아 위에 끌어다 놓으세요.`}</div>`}</div>
   ${me.rows.some(x=>x.st!=="new"&&!(CE[x.fp]||{}).inc)?`<div class="card"><div class="chead"><div><h2>자동으로 뺀 내역</h2><div class="sub">가계부에 들어가지 않아요. 잘못 빠진 것이 있으면 ‘넣기’를 누르세요</div></div></div>${EXG.map(([k,t,d])=>{const r=fRows(exs,xcol,me.rows).filter(x=>x.st===k&&!(CE[x.fp]||{}).inc);return r.length?`<details class="clx" data-k="${k}" ${clOpen[k]||r.some(x=>x.st==="cancel"&&x.note)?"open":""}><summary><b>${t} ${r.length}건</b> <span class="small muted">${d}</span></summary>${r.map(x=>`<div class="cxr"><div style="min-width:0"><div>${esc(cleanMerch(x.merch||x.desc))}</div><div class="small ${x.st==="cancel"&&x.note?"up":"muted"}">${sub(x)}${x.note?" · "+esc(x.note):""}</div></div>${amt(x)}<button class="btn sm" data-inc="${x.fp}">넣기</button></div>`).join("")}</details>`:"";}).join("")}</div>`:""}
   ${me.sources.length||CL.errors.length?`<div class="card"><div class="chead"><div><h2>읽은 계좌와 카드</h2><div class="sub">거래수단은 새로 넣는 내역에 적용돼요</div></div></div>${me.sources.map(s=>`<div class="clf"><div><b>${esc(s.label)}</b>${s.tail?` <span class="muted">끝번호 ${esc(s.tail)}</span>`:""}<div class="small muted">${s.n}건${s.n?` · ${md(s.from)} ~ ${md(s.to)}`:""}</div></div><div class="setrow"><select class="inp clpay" data-id="${esc(s.id)}" aria-label="거래수단"><option value="">거래수단 선택</option>${SET.pays.map(p=>`<option ${p===s.pay?"selected":""}>${esc(p)}</option>`).join("")}</select><button class="btn sm ghost clmv" data-id="${esc(s.id)}">${PEOPLE.find(w=>w!==u)} 것으로 바꾸기</button></div></div>`).join("")}
     ${CL.errors.map(e=>`<div class="clf"><div><b>${esc(e.name)}</b><div class="small up">${esc(e.error)}</div></div></div>`).join("")}</div>`:""}
-  <div class="note">바탕화면과 다운로드 폴더에서 이름이 은행·카드 거래내역 같은 파일만 찾아 이 PC에서 읽어요. 최근 60일 안에 받은 파일이 대상이에요.</div>`;
+  <div class="note">파일은 이 PC에서만 읽고 인터넷에 올리지 않아요. 확인을 마친 내역만 가계부에 저장돼요. 창을 닫으면 읽은 파일은 사라지니, 남은 내역은 파일을 다시 올려 주세요.</div>`;
   const info=()=>{const on=list.filter(x=>CE[x.fp].on),need=on.filter(x=>!CE[x.fp].cat).length,np=on.some(x=>!x.pay);if(!$("#clSave"))return;$("#clInfo").textContent=need?`분류를 고르지 않은 내역 ${need}건`:np?"아래에서 거래수단을 골라 주세요":`${list.length<list0.length?"보이는 ":""}${list.length}건 중 ${on.length}건 선택${list.length<list0.length?`. 필터로 숨은 ${list0.length-list.length}건은 넣지 않아요`:""}`;$("#clSave").disabled=!on.length||need>0||np;$("#clSave").textContent=`${on.length}건 입력`;};info();fBind("#xH",xs,xcol,me.rows,render);qBind("#xQ",xs,render);if($("#xClr"))$("#xClr").onclick=()=>{xs.f={};xs.q="";render();};
   $$("#cwho button").forEach(b=>b.onclick=()=>{ui.cwho=b.dataset.u;clLog=[];clPay="";render();});$("#clWho").onchange=e=>{ui.cwho=e.target.value;clLog=[];clPay="";render();};$("#clPay").onchange=e=>clPay=e.target.value;$("#clUp").onclick=()=>$("#clFile").click();$("#clFile").onchange=e=>{const f=[...e.target.files];e.target.value="";clUpload(u,f,clPay);};
   $$(".clloose [data-l]").forEach(b=>b.onclick=()=>{ui.cwho=b.dataset.u;clDo(()=>api("/api/collect/assign",{keys:CL.loose[+b.dataset.l].keys,user:b.dataset.u}),`${b.dataset.u} 파일로 등록했어요`);});
@@ -1024,7 +1024,7 @@ function renderSettings(){
   $$("[data-cp]").forEach(el=>el.oninput=()=>{const v=Math.min(100,num(el));if(v)g.cat_pct[el.dataset.cp]=v;else delete g.cat_pct[el.dataset.cp];sumPct();saveSetSoon();});
   renderCats();
   // --- 데이터
-  $("#xXlsx").onclick=()=>location.href="/api/export.xlsx?t="+Date.now();$("#xCsv").onclick=()=>location.href="/api/export.csv?t="+Date.now();
+  $("#xXlsx").onclick=()=>window.CLOUD.save("xlsx").catch(e=>toast(e.message,{bad:true}));$("#xCsv").onclick=()=>window.CLOUD.save("csv").catch(e=>toast(e.message,{bad:true}));
   $("#xTpl").onclick=()=>location.href="/api/template.xlsx?t="+Date.now();$("#xImp").onclick=()=>$("#imFile").click();
   $("#bkNow").onclick=async()=>{try{await api("/api/backup/now",{});toast("백업했어요");loadBk();}catch(e){toast(e.message,{bad:true});}};
   const loadBk=()=>api("/api/backups").then(b=>{if(!$("#bkList"))return;if(!b.backups.length){$("#bkList").innerHTML='<div class="small muted">아직 백업이 없어요.</div>';return;}$("#bkList").innerHTML='<div class="tscroll bkt" id="bkT"></div>';const kind=x=>x.name.startsWith("auto")?"자동":x.name.startsWith("manual")?"수동":x.name.startsWith("original")?"정리 전 원본":x.name.startsWith("rename")?"이름 변경 전":"복원 전";
@@ -1105,9 +1105,11 @@ function openRecurring(r){
 const HELP=[
  ["휴대폰에 설치하기",1,"Safari에서 이 주소를 열어요.","로그인하기 전에 공유 버튼 › 홈 화면에 추가를 눌러요.","새로 생긴 아이콘으로 열어 이메일과 비밀번호, 인증번호를 넣어요."],
  ["내역 넣는 방법",0,"내역 추가 버튼이나 휴대폰의 + 버튼으로 넣어요.","내역 화면의 붙여넣기로 카드·은행 이용내역을 넣을 수 있어요.","고정지출은 매달 그 날짜 이후 가계부를 처음 열 때 들어가요."],
+ ["은행·카드 파일 넣기 (PC)",0,"PC로 열면 가져오기 메뉴가 보여요. 휴대폰에는 나오지 않아요.","은행·카드 사이트에서 받은 엑셀이나 CSV를 끌어다 놓고, 분류를 확인한 뒤 입력을 눌러요.","이미 넣은 거래는 자동으로 빠져요."],
+ ["엑셀로 받기 (PC)",0,"설정 › 데이터에서 내려받아요."],
  ["실수했을 때",0,"저장한 직후 나오는 되돌리기를 눌러요. 최근 50개까지 되돌릴 수 있어요."],
  ["안전하게 쓰기",0,"인증 앱의 번호는 아무에게도 알려 주지 마세요.","휴대폰을 잃어버리면 다른 기기에서 비밀번호를 바꾸세요."]];
-const NEWS=[["4.0.0-test1","온라인 시험판","인터넷만 되면 PC가 꺼져 있어도 보고 입력할 수 있어요.","은행 파일 가져오기와 엑셀, Claude에게 묻기는 아직 PC 가계부에서만 돼요."]];
+const NEWS=[["4.0.0-test2","온라인 시험판","인터넷만 되면 PC가 꺼져 있어도 보고 입력할 수 있어요.","은행·카드 파일 가져오기와 엑셀 내려받기는 PC로 열었을 때만 보여요."]];
 const helpList=(o,l)=>`<${o?"ol":"ul"}>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</${o?"ol":"ul"}>`;
 const helpHtml=()=>`<div class="card help"><div class="chead"><div><h2>사용 방법</h2><div class="sub">제목을 누르면 펼쳐져요</div></div></div>${HELP.map(([t,o,...l],i)=>`<details ${i?"":"open"}><summary>${esc(t)}</summary>${helpList(o,l)}</details>`).join("")}</div>
   <div class="card help"><div class="chead"><div><h2>업데이트 내역</h2><div class="sub">지금 쓰는 버전은 v${UI_VER}이에요</div></div></div>${NEWS.map(([v,t,...l],i)=>`<details ${i<2?"open":""}><summary>${esc(t)}<small>v${v}</small></summary>${helpList(0,l)}</details>`).join("")}</div>`;

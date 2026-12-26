@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <title>가계부</title>
 <style id="cloudCss">
-[hidden]{display:none!important}#xlBtn,#tplBtn,#xXlsx,#xCsv,#xTpl,#xImp,#bkNow,#bkList,#dbDown,#nMe{display:none!important}
+[hidden]{display:none!important}#xlBtn,#tplBtn,html:not(.pc) #xXlsx,html:not(.pc) #xCsv,#xTpl,#xImp,#bkNow,#bkList,#dbDown,#nMe{display:none!important}
 #gate{position:fixed;inset:0;z-index:1000;background:#fff;color:#0B1020;overflow:auto;display:grid;place-items:center;padding:24px 20px;font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
 #gate form{width:100%;max-width:340px}#gate h1{font-size:24px;margin:0 0 6px}#gate p{margin:0 0 18px;color:#454D60}#gate label{display:block;font-weight:700;margin:14px 0 6px}
 #gate input{width:100%;box-sizing:border-box;font-size:17px;padding:13px;border:1.5px solid #C9CFDB;border-radius:12px;background:#fff;color:inherit}#gate input:focus-visible,#gate button:focus-visible{outline:3px solid #A9B5FF;outline-offset:1px}
@@ -60,6 +60,6 @@
 <script src="config.js"></script>
 <script src="supabase.js"></script>
 <script src="chart.umd.js"></script>
-<script src="cloud.js?v=4.0.0-test1"></script>
+<script src="cloud.js?v=4.0.0-test2"></script>
 </body>
 </html>
