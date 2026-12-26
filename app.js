@@ -1,6 +1,6 @@
 /* 우리 가계부 v3 — 화면 로직 */
 "use strict";
-const UI_VER="4.0.0-test2";
+const UI_VER="4.0.0";
 const USERS=["__A__","__B__","공통"], TYPES=["지출","수입","저축"];
 const COL={수입:"#1F3BFF",지출:"#FF4F1A",저축:"#00B377",__A__:"#7A2BFF",__B__:"#FF2E93",공통:"#F59A00"};
 const PAL=["#1F3BFF","#FF4F1A","#00B377","#F59A00","#FF2E93","#00A0C6","#7A2BFF"], OTHER="#A3ABBD";
@@ -986,7 +986,7 @@ function renderSettings(){
         <div class="setrow" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line2)"><button class="btn danger" id="clearAll">전체 내역 비우기</button>${META.local&&!META.cloud?`<button class="btn" id="quit">가계부 종료</button>`:""}<span class="small muted">화면 v${UI_VER} · 서버 v${META.version}</span></div></div></section>`;
   $$("#setTabs button").forEach(b=>b.onclick=()=>{ui.setTab=b.dataset.s;$$("#setTabs button").forEach(x=>x.classList.toggle("on",x===b));$$("[data-sec]").forEach(x=>x.hidden=x.dataset.sec!==ui.setTab);renderSide();navBadge();});renderLook();
   // --- 모바일 접속
-  if(META.cloud){$("#mobCard h2").textContent="로그인과 계정";$("#mobCard .sub").textContent="12시간 동안 쓰지 않으면 자동으로 로그아웃돼요";
+  if(META.cloud){$("#mobCard h2").textContent="로그인과 계정";$("#mobCard .sub").textContent="앱을 닫거나 30분 동안 쓰지 않으면 자동으로 로그아웃돼요";
     $("#mob").className="";$("#mob").innerHTML=`<dl class="kv"><dt>접속 주소</dt><dd><span class="url">${esc(location.origin+location.pathname)}</span></dd></dl>
       <div class="note" style="margin-top:14px">휴대폰 브라우저에서 이 주소를 열고 메뉴의 <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요. 비밀번호는 각자 따로 씁니다. 바꾸면 다른 기기에서는 다시 로그인해야 합니다.</div>
       <div class="setrow" style="margin-top:12px"><button class="btn" id="pwChg">비밀번호 변경</button><button class="btn" id="dbDown">데이터 파일 내려받기</button><button class="btn" id="logout">이 기기 로그아웃</button></div>`;
@@ -1108,8 +1108,8 @@ const HELP=[
  ["은행·카드 파일 넣기 (PC)",0,"PC로 열면 가져오기 메뉴가 보여요. 휴대폰에는 나오지 않아요.","은행·카드 사이트에서 받은 엑셀이나 CSV를 끌어다 놓고, 분류를 확인한 뒤 입력을 눌러요.","이미 넣은 거래는 자동으로 빠져요."],
  ["엑셀로 받기 (PC)",0,"설정 › 데이터에서 내려받아요."],
  ["실수했을 때",0,"저장한 직후 나오는 되돌리기를 눌러요. 최근 50개까지 되돌릴 수 있어요."],
- ["안전하게 쓰기",0,"인증 앱의 번호는 아무에게도 알려 주지 마세요.","휴대폰을 잃어버리면 다른 기기에서 비밀번호를 바꾸세요."]];
-const NEWS=[["4.0.0-test2","온라인 시험판","인터넷만 되면 PC가 꺼져 있어도 보고 입력할 수 있어요.","은행·카드 파일 가져오기와 엑셀 내려받기는 PC로 열었을 때만 보여요."]];
+ ["안전하게 쓰기",0,"앱을 닫으면 로그아웃돼요. 열 때마다 비밀번호와 인증번호를 넣어요.","인증 앱의 번호는 아무에게도 알려 주지 마세요.","휴대폰을 잃어버리면 다른 기기에서 비밀번호를 바꾸세요."]];
+const NEWS=[["4.0.0","온라인 가계부","인터넷만 되면 PC가 꺼져 있어도 보고 입력할 수 있어요.","은행·카드 파일 가져오기와 엑셀 내려받기는 PC로 열었을 때만 보여요."]];
 const helpList=(o,l)=>`<${o?"ol":"ul"}>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</${o?"ol":"ul"}>`;
 const helpHtml=()=>`<div class="card help"><div class="chead"><div><h2>사용 방법</h2><div class="sub">제목을 누르면 펼쳐져요</div></div></div>${HELP.map(([t,o,...l],i)=>`<details ${i?"":"open"}><summary>${esc(t)}</summary>${helpList(o,l)}</details>`).join("")}</div>
   <div class="card help"><div class="chead"><div><h2>업데이트 내역</h2><div class="sub">지금 쓰는 버전은 v${UI_VER}이에요</div></div></div>${NEWS.map(([v,t,...l],i)=>`<details ${i<2?"open":""}><summary>${esc(t)}<small>v${v}</small></summary>${helpList(0,l)}</details>`).join("")}</div>`;

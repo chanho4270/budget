@@ -1,14 +1,15 @@
 /* 로그인, 2단계 인증, 데이터 연결. 이름과 기록은 로그인한 뒤에만 받아 온다 */
 "use strict";
 (()=>{
-const C=window.WB_CONFIG,IDLE=12*3600e3,VER="4.0.0-test2",q=s=>document.querySelector(s);
+const C=window.WB_CONFIG,IDLE=30*60e3,VER="4.0.0",q=s=>document.querySelector(s);
 if(window.top!==window.self){document.documentElement.innerHTML="";return;}   // 다른 사이트 안에 끼워 넣지 못하게
-const sb=supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"wb-auth"}});
+const sb=supabase.createClient(C.url,C.key,{auth:{persistSession:true,storage:sessionStorage,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"wb-auth"}});
+for(const k of ["wb-auth","wb-last"])localStorage.removeItem(k);   // 로그인 상태는 이 창에만 둔다: 닫으면 다시 로그인
 const gate=q("#gate"),say=(t,ok)=>{const e=q("#gMsg");e.textContent=t||"";e.className=ok?"ok":"";};
 const show=id=>{gate.hidden=false;for(const f of gate.querySelectorAll("form"))f.hidden=f.id!==id;say("");const i=q("#"+id+" input");if(i)i.focus();};
 const KO=m=>/Invalid login credentials/i.test(m)?"이메일이나 비밀번호가 맞지 않아요":/rate limit|too many/i.test(m)?"시도가 너무 많아요. 잠시 뒤 다시 해 주세요":/Invalid TOTP|invalid.*code|challenge.*expired/i.test(m)?"인증번호가 맞지 않아요. 새 번호로 다시 넣어 주세요":/fetch|network/i.test(m)?"인터넷 연결을 확인해 주세요":/password.*(characters|weak|least)/i.test(m)?"비밀번호가 너무 짧거나 쉬워요":m;
-const out=async()=>{await sb.auth.signOut({scope:"local"}).catch(()=>{});localStorage.removeItem("wb-last");};
-const touch=()=>localStorage.setItem("wb-last",Date.now()),stale=()=>Date.now()-(+localStorage.getItem("wb-last")||0)>IDLE;
+const out=async()=>{await sb.auth.signOut({scope:"local"}).catch(()=>{});for(const k of ["wb-auth","wb-last"])sessionStorage.removeItem(k);};
+const touch=()=>sessionStorage.setItem("wb-last",Date.now()),stale=()=>Date.now()-(+sessionStorage.getItem("wb-last")||0)>IDLE;
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});
   if(error){if(error.code==="42501"||error.code==="PGRST301"||/JWT/.test(error.message)){await out();location.reload();}throw new Error(KO(error.message));}return data;}
 
@@ -38,6 +39,7 @@ async function start(){
   const [css,js]=await Promise.all([get("app.css"),get("app.js")]);
   const s=document.createElement("style");s.textContent=fill(css);document.head.insertBefore(s,q("#cloudCss"));
   const x=document.createElement("script"),u=URL.createObjectURL(new Blob([fill(js)],{type:"text/javascript"}));x.src=u;x.onload=()=>{URL.revokeObjectURL(u);gate.hidden=true;q(".app").hidden=false;};document.body.append(x);
+  q("#outBtn").onclick=async()=>{await out();location.reload();};
   for(const v of ["pointerdown","keydown"])addEventListener(v,()=>{if(stale())return;touch();},{passive:true});
   const idle=async()=>{if(stale()){await out();location.reload();}};setInterval(idle,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)idle();});}
 let last=null,files=[],lib=null;
@@ -97,5 +99,5 @@ async function call(path,b){const p=path.split("?")[0];
       if(String(b.new).length<12)throw new Error("비밀번호는 12자 이상으로 정해 주세요");const {error}=await sb.auth.updateUser({password:b.new});if(error)throw new Error(KO(error.message));await sb.auth.signOut({scope:"others"});return {ok:true};}
   }throw new Error(NO);}
 window.CLOUD={call,pc,save:async k=>{await tools();await fresh();WBC.save(k,last.settings,last.transactions);}};
-(async()=>{if(localStorage.getItem("wb-auth")&&stale())await out();await step();})().catch(e=>{show("fLogin");say(KO(e.message));});
+(async()=>{if(sessionStorage.getItem("wb-auth")&&stale())await out();await step();})().catch(e=>{show("fLogin");say(KO(e.message));});
 })();
